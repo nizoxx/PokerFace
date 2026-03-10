@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #050a05;
+    color: #e0e0e0;
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: unset;
+    image-rendering: pixelated;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+/* 8-bit font utilities */
+.pixel-text {
+    font-family: 'Press Start 2P', monospace;
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+}
+
+.pixel-title {
+    font-family: 'Press Start 2P', monospace;
+    line-height: 1.5;
+    text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.8);
+}
+
+/* Scanline overlay for CRT effect */
+.pixel-bg {
+    background-color: #050a05;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 0, 0, 0.15) 2px,
+            rgba(0, 0, 0, 0.15) 4px
+        );
+    min-height: 100vh;
+}
+
+/* Blinking cursor animation */
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+.blink {
+    animation: blink 1s step-end infinite;
+}
+
+/* Pulse animation for loading */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+}
+
+.animate-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Range input pixel style */
+input[type=range] {
+    height: 8px;
+    cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 0;
+    background: #4ade80;
+    cursor: pointer;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: #1f5c1f; }
+::-webkit-scrollbar-thumb:hover { background: #2d8a2d; }
