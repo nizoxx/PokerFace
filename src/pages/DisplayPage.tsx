@@ -18,22 +18,30 @@ export default function DisplayPage() {
 
     if (!activeCode) {
         return (
-            <div className="min-h-screen pixel-bg flex flex-col items-center justify-center gap-6 p-4">
-                <h1 className="pixel-title text-3xl text-yellow-400">FÆLLES SKÆRM</h1>
-                <PixelCard className="w-full max-w-xs space-y-3">
+            <div className="min-h-screen pixel-bg flex flex-col items-center justify-center gap-6 p-5">
+                <div className="text-center">
+                    <h1 className="pixel-title text-2xl text-amber-400 mb-1">FÆLLES SKÆRM</h1>
+                    <p className="pixel-text text-xs text-gray-600 tracking-widest">LIVE OVERBLIK FOR ALLE</p>
+                </div>
+                <PixelCard className="w-full max-w-xs space-y-4" glow="amber">
                     <PixelInput label="RUM-KODE" value={inputCode} onChange={v => setInputCode(v.toUpperCase())} placeholder="ABC123" maxLength={6} />
-                    <PixelButton variant="primary" onClick={handleConnect} className="w-full">TILSLUT ►</PixelButton>
-                    <PixelButton variant="ghost" onClick={() => navigate('/')} className="w-full">◄ TILBAGE</PixelButton>
+                    <PixelButton variant="primary" onClick={handleConnect} className="w-full py-4">TILSLUT ►</PixelButton>
+                    <PixelButton variant="ghost" onClick={() => navigate('/')} className="w-full py-3">◄ TILBAGE</PixelButton>
                 </PixelCard>
             </div>
         );
     }
 
-    if (loading) return <div className="min-h-screen pixel-bg flex items-center justify-center"><p className="pixel-text text-green-400 animate-pulse">TILSLUTTER...</p></div>;
+    if (loading) return (
+        <div className="min-h-screen pixel-bg flex items-center justify-center">
+            <p className="pixel-text text-green-400 animate-pulse tracking-widest">TILSLUTTER...</p>
+        </div>
+    );
+
     if (!game) return (
         <div className="min-h-screen pixel-bg flex flex-col items-center justify-center gap-4">
-            <p className="pixel-text text-red-400">RUM IKKE FUNDET</p>
-            <button onClick={() => setActiveCode(null)} className="pixel-text text-xs text-gray-400">◄ PRØV IGEN</button>
+            <p className="pixel-title text-sm text-red-400 tracking-widest">RUM IKKE FUNDET</p>
+            <button onClick={() => setActiveCode(null)} className="pixel-text text-xs text-gray-500 hover:text-gray-300 transition-colors">◄ PRØV IGEN</button>
         </div>
     );
 
@@ -43,34 +51,39 @@ export default function DisplayPage() {
     const seconds = game.blindTimer % 60;
 
     return (
-        <div className="min-h-screen pixel-bg p-4 flex flex-col gap-4">
+        <div className="min-h-screen pixel-bg p-4 flex flex-col gap-3">
             {/* Header */}
-            <div className="flex justify-between items-center">
-                <span className="pixel-text text-xs text-gray-500">RUM: {activeCode}</span>
-                <span className="pixel-title text-lg text-yellow-400">♠ POKER FACE ♠</span>
-                <span className="pixel-text text-xs text-gray-500">HAND #{game.handNumber}</span>
+            <div className="flex justify-between items-center py-1">
+                <span className="pixel-text text-xs text-gray-600 tracking-widest">RUM: {activeCode}</span>
+                <span className="pixel-title text-sm text-amber-400 tracking-widest">♠ POKER FACE ♠</span>
+                <span className="pixel-text text-xs text-gray-600 tracking-widest">HAND #{game.handNumber}</span>
             </div>
 
             {/* Pot */}
-            <PixelCard className="text-center py-6 border-yellow-400">
-                <p className="pixel-text text-xs text-gray-400 mb-1">PULJE</p>
-                <p className="pixel-title text-5xl text-yellow-400">{game.pot.toLocaleString()}</p>
-                <p className="pixel-text text-sm text-gray-400 mt-1">{game.currencyName.toUpperCase()}</p>
+            <PixelCard className="text-center py-5" glow="amber">
+                <p className="pixel-text text-xs text-gray-500 mb-1 tracking-widest">PULJE</p>
+                <p className="pixel-title text-5xl text-amber-400 tabular-nums"
+                   style={{ textShadow: '0 0 28px rgba(251,191,36,0.45)' }}>
+                    {game.pot.toLocaleString()}
+                </p>
+                <p className="pixel-text text-xs text-gray-500 mt-1 tracking-widest">{game.currencyName.toUpperCase()}</p>
             </PixelCard>
 
             {/* Blinds + Timer */}
             <div className="grid grid-cols-2 gap-3">
-                <PixelCard className="text-center">
-                    <p className="pixel-text text-xs text-gray-400">BLINDS</p>
-                    <p className="pixel-text text-sm text-green-400 mt-1">
+                <PixelCard className="text-center" glow="green">
+                    <p className="pixel-text text-xs text-gray-500 tracking-widest">BLINDS</p>
+                    <p className="pixel-title text-base text-green-400 mt-1 tabular-nums">
                         {blind.smallBlind} / {blind.bigBlind}
                     </p>
-                    {blind.ante > 0 && <p className="pixel-text text-xs text-gray-500">ANTE: {blind.ante}</p>}
+                    {blind.ante > 0 && (
+                        <p className="pixel-text text-xs text-gray-600 mt-0.5">ANTE: {blind.ante}</p>
+                    )}
                     <p className="pixel-text text-xs text-purple-400 mt-1">LV. {blind.level}</p>
                 </PixelCard>
-                <PixelCard className="text-center">
-                    <p className="pixel-text text-xs text-gray-400">NÆSTE LEVEL</p>
-                    <p className="pixel-title text-3xl text-red-400 mt-1">
+                <PixelCard className="text-center" glow="red">
+                    <p className="pixel-text text-xs text-gray-500 tracking-widest">NÆSTE LEVEL</p>
+                    <p className="pixel-title text-3xl text-red-400 mt-1 tabular-nums">
                         {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
                     </p>
                 </PixelCard>
@@ -78,29 +91,39 @@ export default function DisplayPage() {
 
             {/* Current player */}
             {currentPlayer && (
-                <PixelCard className="border-green-400 text-center">
-                    <p className="pixel-text text-xs text-gray-400">AKTUEL SPILLER</p>
-                    <p className="pixel-title text-2xl text-green-400 mt-1">► {currentPlayer.nickname}</p>
-                    <p className="pixel-text text-xs text-gray-400 mt-1">{currentPlayer.balance.toLocaleString()} {game.currencyName}</p>
+                <PixelCard className="text-center" glow="green">
+                    <p className="pixel-text text-xs text-gray-500 tracking-widest mb-1">AKTUEL SPILLER</p>
+                    <p className="pixel-title text-xl text-green-400">► {currentPlayer.nickname}</p>
+                    <p className="pixel-text text-xs text-gray-500 mt-1 tabular-nums">
+                        {currentPlayer.balance.toLocaleString()} {game.currencyName}
+                    </p>
                 </PixelCard>
             )}
 
             {/* All balances */}
             <div className="flex-1">
-                <p className="pixel-text text-xs text-gray-500 mb-2">ALLE SPILLERE</p>
+                <p className="pixel-text text-xs text-gray-600 mb-2 tracking-widest">ALLE SPILLERE</p>
                 <div className="grid grid-cols-2 gap-2">
-                    {game.players.map(player => (
-                        <PixelCard
-                            key={player.id}
-                            className={`text-center py-3 ${player.isFolded ? 'opacity-40' : ''} ${player.id === currentPlayer?.id ? 'border-green-400' : 'border-gray-700'}`}
-                        >
-                            <p className="pixel-text text-xs truncate">{player.nickname}</p>
-                            <p className="pixel-text text-sm text-yellow-400 mt-1">{player.balance.toLocaleString()}</p>
-                            {player.totalBet > 0 && <p className="pixel-text text-xs text-orange-400">+{player.totalBet}</p>}
-                            {player.isFolded && <p className="pixel-text text-xs text-red-400">FOLD</p>}
-                            {player.isAllIn && <p className="pixel-text text-xs text-orange-400">ALL-IN</p>}
-                        </PixelCard>
-                    ))}
+                    {game.players.map(player => {
+                        const isActive = player.id === currentPlayer?.id;
+                        return (
+                            <PixelCard
+                                key={player.id}
+                                className={`text-center py-3 ${player.isFolded ? 'opacity-40' : ''}`}
+                                glow={isActive ? 'green' : 'none'}
+                            >
+                                <p className="pixel-text text-xs truncate text-gray-400">{player.nickname}</p>
+                                <p className="pixel-title text-base text-amber-400 mt-1 tabular-nums">
+                                    {player.balance.toLocaleString()}
+                                </p>
+                                {player.totalBet > 0 && (
+                                    <p className="pixel-text text-xs text-amber-600 mt-0.5">+{player.totalBet}</p>
+                                )}
+                                {player.isFolded && <p className="pixel-text text-xs text-red-500 mt-0.5">FOLD</p>}
+                                {player.isAllIn && <p className="pixel-text text-xs text-purple-400 mt-0.5">ALL-IN</p>}
+                            </PixelCard>
+                        );
+                    })}
                 </div>
             </div>
         </div>

@@ -24,40 +24,68 @@ export default function PlayerHUD({ game, me, isMyTurn, onAction }: PlayerHUDPro
     const pot = game.pot;
 
     return (
-        <div className="border-t-2 border-green-800 bg-black p-3 space-y-3">
-            {/* Status */}
-            <div className="flex justify-between items-center">
-                <span className="pixel-text text-xs text-gray-400">DIN BEHOLDNING</span>
-                <span className="pixel-text text-sm text-green-400">{me.balance.toLocaleString()} {game.currencyName}</span>
+        <div className="border-t-2 border-green-900/60 bg-black/95 px-4 pt-3 pb-5 space-y-3">
+            {/* Balance bar */}
+            <div className="flex justify-between items-center px-1 pb-1 border-b border-gray-900">
+                <span className="pixel-text text-xs text-gray-600 tracking-widest">BEHOLDNING</span>
+                <span className="pixel-title text-base text-green-400 tabular-nums">
+                    {me.balance.toLocaleString()}
+                    <span className="pixel-text text-xs text-gray-500 ml-1.5">{game.currencyName}</span>
+                </span>
             </div>
 
             {!isMyTurn && (
-                <p className="pixel-text text-xs text-center text-gray-600 py-2">VENTER PÅ DIN TUR...</p>
+                <p className="pixel-text text-sm text-center text-gray-700 py-4 tracking-widest">
+                    ⌛ VENTER PÅ DIN TUR...
+                </p>
             )}
 
             {isMyTurn && !showRaise && (
-                <div className="grid grid-cols-3 gap-2">
-                    <PixelButton variant="danger" onClick={() => action('fold')} className="py-4">
-                        ✕ FOLD
-                    </PixelButton>
-                    <PixelButton variant="ghost" onClick={() => action('check')}>
-                        CHECK
-                    </PixelButton>
-                    <PixelButton variant="secondary" onClick={() => action('call')}>
-                        CALL
-                    </PixelButton>
-                    <PixelButton variant="primary" onClick={() => { setShowRaise(true); setRaiseAmount(Math.min(100, maxBet)); }} className="col-span-2">
-                        RAISE ▲
-                    </PixelButton>
-                    <PixelButton variant="danger" onClick={() => action('allin')} disabled={me.balance === 0}>
-                        ALL-IN
-                    </PixelButton>
+                <div className="space-y-2.5">
+                    {/* Main actions row */}
+                    <div className="grid grid-cols-3 gap-2.5">
+                        <PixelButton variant="danger" onClick={() => action('fold')} className="py-5 text-sm font-bold">
+                            ✕ FOLD
+                        </PixelButton>
+                        <PixelButton variant="ghost" onClick={() => action('check')} className="py-5 text-sm border-gray-600 hover:border-gray-400 hover:text-gray-200">
+                            CHECK
+                        </PixelButton>
+                        <PixelButton variant="secondary" onClick={() => action('call')} className="py-5 text-sm font-bold">
+                            CALL
+                        </PixelButton>
+                    </div>
+                    {/* Raise + All-in row */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <PixelButton
+                            variant="raise"
+                            onClick={() => { setShowRaise(true); setRaiseAmount(Math.min(100, maxBet)); }}
+                            className="py-5 text-sm font-bold"
+                        >
+                            ▲ RAISE
+                        </PixelButton>
+                        <PixelButton
+                            variant="allin"
+                            onClick={() => action('allin')}
+                            disabled={me.balance === 0}
+                            className="py-5 text-sm font-bold"
+                        >
+                            ALL-IN ♦
+                        </PixelButton>
+                    </div>
                 </div>
             )}
 
             {isMyTurn && showRaise && (
-                <PixelCard className="space-y-3">
-                    <p className="pixel-text text-xs text-yellow-400">RAISE BELØB</p>
+                <PixelCard className="space-y-3" glow="amber">
+                    {/* Amount display */}
+                    <div className="flex justify-between items-center">
+                        <p className="pixel-text text-xs text-amber-500 tracking-widest uppercase">Raise beløb</p>
+                        <span className="pixel-title text-xl text-amber-300 tabular-nums">
+                            {raiseAmount.toLocaleString()}
+                        </span>
+                    </div>
+
+                    {/* Slider */}
                     <input
                         type="range"
                         min={0}
@@ -65,41 +93,54 @@ export default function PlayerHUD({ game, me, isMyTurn, onAction }: PlayerHUDPro
                         step={25}
                         value={raiseAmount}
                         onChange={e => setRaiseAmount(Number(e.target.value))}
-                        className="w-full accent-green-400"
+                        className="w-full"
                     />
-                    <div className="flex justify-between">
-                        <span className="pixel-text text-xs text-gray-400">MIN: 0</span>
-                        <span className="pixel-text text-sm text-green-400">{raiseAmount.toLocaleString()}</span>
-                        <span className="pixel-text text-xs text-gray-400">MAX: {maxBet}</span>
+                    <div className="flex justify-between pixel-text text-xs text-gray-600">
+                        <span>0</span>
+                        <span>MAX {maxBet.toLocaleString()}</span>
                     </div>
+
                     {/* Quick amounts */}
-                    <div className="grid grid-cols-4 gap-1">
-                        {[Math.floor(pot * 0.25), Math.floor(pot * 0.5), Math.floor(pot * 0.75), pot].map((v, i) => (
+                    <div className="grid grid-cols-4 gap-2">
+                        {[
+                            { label: '¼ POT', val: Math.floor(pot * 0.25) },
+                            { label: '½ POT', val: Math.floor(pot * 0.5) },
+                            { label: '¾ POT', val: Math.floor(pot * 0.75) },
+                            { label: 'POT',   val: pot },
+                        ].map(({ label, val }) => (
                             <button
-                                key={i}
-                                onClick={() => setRaiseAmount(Math.min(v, maxBet))}
-                                className="pixel-text text-xs border border-gray-600 py-1 text-gray-300 hover:border-green-400"
+                                key={label}
+                                onClick={() => setRaiseAmount(Math.min(val, maxBet))}
+                                className="pixel-text text-xs border-2 border-amber-900/60 bg-amber-950/30 py-3 text-amber-400 hover:bg-amber-900/50 hover:border-amber-700 rounded-sm transition-all"
                             >
-                                {['¼', '½', '¾', 'POT'][i]}
+                                {label}
                             </button>
                         ))}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                        <PixelButton variant="ghost" onClick={() => setShowRaise(false)}>◄ TILBAGE</PixelButton>
-                        <PixelButton variant="primary" onClick={() => action('raise', raiseAmount)} disabled={raiseAmount <= 0}>
-                            RAISE {raiseAmount > 0 ? raiseAmount.toLocaleString() : ''}
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <PixelButton variant="ghost" onClick={() => setShowRaise(false)} className="py-4">
+                            ◄ TILBAGE
+                        </PixelButton>
+                        <PixelButton
+                            variant="raise"
+                            onClick={() => action('raise', raiseAmount)}
+                            disabled={raiseAmount <= 0}
+                            className="py-4"
+                        >
+                            RAISE {raiseAmount > 0 ? raiseAmount.toLocaleString() : '—'}
                         </PixelButton>
                     </div>
                 </PixelCard>
             )}
 
-            {/* Rebuy — always available */}
+            {/* Rebuy — always visible */}
             <PixelButton
                 variant="secondary"
                 onClick={() => action('rebuy')}
-                className="w-full text-xs"
+                className="w-full py-3.5"
             >
-                ↺ REBUY (+{game.rebuyAmount.toLocaleString()} {game.currencyName})
+                ↺ REBUY &nbsp;+{game.rebuyAmount.toLocaleString()} {game.currencyName}
             </PixelButton>
         </div>
     );

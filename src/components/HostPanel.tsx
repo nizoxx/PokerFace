@@ -41,24 +41,30 @@ export default function HostPanel({ game, onAwardPot, onUpdateSettings, onClose 
     };
 
     return (
-        <PixelCard className="mx-3 mt-2 border-purple-500 space-y-4">
+        <PixelCard className="mx-3 mt-2 space-y-4" glow="purple">
             <div className="flex justify-between items-center">
-                <span className="pixel-text text-xs text-purple-400">★ HOST PANEL</span>
-                <button onClick={onClose} className="pixel-text text-xs text-gray-500">✕ LUK</button>
+                <span className="pixel-title text-xs text-purple-400 tracking-widest">★ HOST PANEL</span>
+                <button onClick={onClose} className="pixel-text text-xs text-gray-500 hover:text-gray-300 transition-colors">✕ LUK</button>
             </div>
 
             {/* Award pot */}
             <div>
-                <p className="pixel-text text-xs text-yellow-400 mb-2">TILDEL PULJE ({game.pot.toLocaleString()} {game.currencyName})</p>
-                <div className="space-y-1 max-h-40 overflow-y-auto">
+                <p className="pixel-text text-xs text-amber-400 mb-2 tracking-widest">
+                    TILDEL PULJE — {game.pot.toLocaleString()} {game.currencyName}
+                </p>
+                <div className="space-y-1.5 max-h-44 overflow-y-auto">
                     {game.players.filter(p => !p.isFolded).map(player => (
                         <button
                             key={player.id}
                             onClick={() => toggleWinner(player.id)}
-                            className={`w-full flex justify-between px-3 py-2 border pixel-text text-xs transition-colors ${selectedWinners.includes(player.id) ? 'border-green-400 bg-green-900 text-green-400' : 'border-gray-700 text-gray-400'}`}
+                            className={`w-full flex justify-between px-4 py-3 border-2 rounded-sm pixel-text text-sm transition-all ${
+                                selectedWinners.includes(player.id)
+                                    ? 'border-green-500 bg-green-900/40 text-green-300 shadow-[0_0_10px_rgba(34,197,94,0.2)]'
+                                    : 'border-gray-800 text-gray-400 hover:border-gray-600'
+                            }`}
                         >
                             <span>{player.nickname}</span>
-                            <span>{player.balance.toLocaleString()}</span>
+                            <span className="text-gray-500">{player.balance.toLocaleString()}</span>
                         </button>
                     ))}
                 </div>
@@ -66,21 +72,21 @@ export default function HostPanel({ game, onAwardPot, onUpdateSettings, onClose 
                     variant="primary"
                     onClick={handleAward}
                     disabled={selectedWinners.length === 0}
-                    className="w-full mt-2"
+                    className="w-full mt-2.5 py-4"
                 >
-                    GIVER POT TIL {selectedWinners.length > 0 ? `(${selectedWinners.length})` : '...'}
+                    GIVER POT TIL {selectedWinners.length > 0 ? `(${selectedWinners.length} spiller${selectedWinners.length > 1 ? 'e' : ''})` : '...'}
                 </PixelButton>
             </div>
 
             {/* Game controls */}
             <div className="grid grid-cols-3 gap-2">
-                <PixelButton variant="secondary" onClick={togglePause} className="text-xs">
+                <PixelButton variant="secondary" onClick={togglePause} className="py-3.5 text-xs">
                     {game.status === 'paused' ? '► FORTSÆT' : '⏸ PAUSE'}
                 </PixelButton>
-                <PixelButton variant="secondary" onClick={advanceBlind} className="text-xs">
+                <PixelButton variant="secondary" onClick={advanceBlind} className="py-3.5 text-xs">
                     BLIND +1
                 </PixelButton>
-                <PixelButton variant="danger" onClick={endGame} className="text-xs">
+                <PixelButton variant="danger" onClick={endGame} className="py-3.5 text-xs">
                     AFSLUT
                 </PixelButton>
             </div>
